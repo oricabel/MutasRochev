@@ -1,29 +1,57 @@
-// Service Worker with Push Notification and Background Sync Support
+// Service Worker with Push Notification and offline app-shell support
+// Bump CACHE_NAME whenever you publish a new version of index.html.
+const CACHE_NAME = 'airtasks-shell-v4';
+const APP_SHELL = [
+  './', './index.html', './app.js?v=4', './tailwind.css?v=4', './styles.css?v=4',
+  './manifest.json', './icon-192.png?v=2', './icon-512.png?v=2'
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
-});
-
-self.addEventListener('fetch', (event) => {
-  // Pass-through network requests for real-time Firebase sync
-  event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
   );
 });
 
-// NEW: Handle incoming Web Push notifications sent from your push server
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  // Firebase, fonts and CDNs go straight to the network (real-time sync must not be cached)
+  if (new URL(req.url).origin !== self.location.origin) return;
+
+  // Network first, so users always get the newest version; cached copy when offline
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req).then((cached) =>
+          cached || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())
+        )
+      )
+  );
+});
+
+// Handle incoming Web Push notifications sent from your push server
 self.addEventListener('push', (event) => {
   let data = { title: 'AirTasks', body: 'יש לך עדכון חדש בצוות', url: './' };
-  
+
   if (event.data) {
     try {
-      data = event.data.json();
+      data = { ...data, ...event.data.json() };
     } catch (e) {
       data.body = event.data.text();
     }
@@ -36,6 +64,8 @@ self.addEventListener('push', (event) => {
     dir: 'rtl',
     lang: 'he',
     vibrate: [200, 100, 200],
+    tag: 'airtasks-status',   // a new reminder replaces the old one instead of piling up
+    renotify: true,
     data: { url: data.url || './' }
   };
 
@@ -44,15 +74,16 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// NEW: Handle notification click (opens or focuses the app window)
+// Handle notification click (focuses an open app window, or opens one)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data.url || './';
+  const scope = self.registration.scope;
+  const targetUrl = new URL((event.notification.data && event.notification.data.url) || './', scope).href;
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(targetUrl) && 'focus' in client) {
+        if (client.url.startsWith(scope) && 'focus' in client) {
           return client.focus();
         }
       }
