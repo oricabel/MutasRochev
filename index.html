@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AirTasks</title>
-    <!-- PWA & Native App Styling for Mobile (Cache-busted v2) -->
+    <!-- AirTasks version 1.3.0 (see CHANGELOG.md). Raise ?v= on every release so phones load the new files. -->
     <link rel="manifest" href="./manifest.json?v=2">
     <meta name="theme-color" content="#6366f1">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,8 +14,8 @@
     <link rel="apple-touch-icon" href="./icon-192.png?v=2">
 
     <!-- Tailwind CSS (built locally: npm run build:css) -->
-    <link rel="stylesheet" href="./tailwind.css?v=4">
-    <link rel="stylesheet" href="./styles.css?v=4">
+    <link rel="stylesheet" href="./tailwind.css?v=1.3.0">
+    <link rel="stylesheet" href="./styles.css?v=1.3.0">
     <!-- Google Fonts: Heebo & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,26 +25,26 @@
     <!-- Apply the saved light/dark theme before the page draws (no flash) -->
     <script>try { if (localStorage.getItem('airtasks_theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 </head>
-<body class="bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center min-h-[100dvh] w-full m-0 p-0 overflow-hidden">
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center min-h-[100dvh] w-full m-0 p-0 overflow-hidden">
 
     <!-- Mobile Device Container -->
     <div id="app-shell" class="w-full max-w-[430px] h-[100dvh] sm:h-[860px] sm:max-h-[92vh] bg-slate-50 dark:bg-slate-900 sm:rounded-[44px] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.5)] sm:border-[8px] sm:border-slate-800 flex flex-col relative overflow-hidden transition-colors duration-300">
-        
-        <!-- Top Fixed Header Container -->
-        <div class="shrink-0 z-30 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs">
+
+        <!-- Top Fixed Header -->
+        <div class="shrink-0 z-30 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
             <header class="px-5 py-3 flex justify-between items-center gap-2">
                 <button onclick="switchTab('team')" title="צוות ופרופיל" id="header-avatar" class="w-9 h-9 rounded-full bg-brand-600 text-white text-xs font-extrabold flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition shrink-0">א</button>
                 <div class="flex items-center gap-2 max-w-[240px] truncate">
-                    <button onclick="switchTab('team')" class="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-brand-500 active:scale-95 transition shadow-xs flex items-center justify-center gap-1.5 truncate">
+                    <button onclick="switchTab('team')" class="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-brand-500 active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5 truncate">
                         <span class="text-slate-500 dark:text-slate-400 font-semibold">חדר:</span>
                         <span id="header-room-badge" class="text-brand-600 dark:text-brand-400 font-extrabold truncate" dir="ltr">DEFAULT-TEAM</span>
                     </button>
-                    <span id="header-online-count" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span id="header-online-count" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span id="header-online-text">חבר 1</span>
                     </span>
                 </div>
-                <button onclick="openDataMenu()" title="הגדרות ואפשרויות" aria-label="הגדרות" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand-500 active:scale-95 transition shadow-xs shrink-0">
+                <button onclick="openDataMenu()" title="הגדרות ואפשרויות" aria-label="הגדרות" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 active:scale-95 transition shadow-sm shrink-0">
                     <i class="ph-bold ph-dots-three-vertical text-lg"></i>
                 </button>
             </header>
@@ -52,7 +52,7 @@
 
         <!-- MAIN SCROLLABLE VIEWPORT -->
         <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-5 pb-52 pt-4 space-y-4">
-            
+
             <!-- ==================== VIEW 1: TASKS (HOME) ==================== -->
             <section id="view-tasks" class="space-y-4 animate-fade-in">
                 <!-- Summary Hero Card -->
@@ -61,31 +61,13 @@
                     <div class="flex items-center justify-between gap-4 relative z-10">
                         <div class="space-y-2 flex-1">
                             <div class="grid grid-cols-3 gap-2" id="filter-tabs">
-    <button onclick="setFilter('all')" data-filter="all" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-all" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">הכל</span>
-    </button>
-    <button onclick="setFilter('todo')" data-filter="todo" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-todo" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">לביצוע</span>
-    </button>
-    <button onclick="setFilter('in-progress')" data-filter="in-progress" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-in-progress" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">בתהליך</span>
-    </button>
-    <button onclick="setFilter('due-soon')" data-filter="due-soon" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-due-soon" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">קרובות</span>
-    </button>
-    <button onclick="setFilter('overdue')" data-filter="overdue" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-overdue" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">באיחור</span>
-    </button>
-    <button onclick="setFilter('completed')" data-filter="completed" class="filter-tab flex flex-col items-center justify-center p-2 rounded-2xl transition bg-white/10 hover:bg-white/20 border border-transparent">
-        <span id="count-completed" class="text-white font-black text-lg leading-none mb-1">0</span>
-        <span class="text-[11px] text-indigo-100 font-bold leading-none">הושלמו</span>
-    </button>
-</div>
+                                <button onclick="setFilter('all')" data-filter="all" class="filter-tab"><span id="count-all">0</span><span>הכל</span></button>
+                                <button onclick="setFilter('todo')" data-filter="todo" class="filter-tab"><span id="count-todo">0</span><span>לביצוע</span></button>
+                                <button onclick="setFilter('in-progress')" data-filter="in-progress" class="filter-tab"><span id="count-in-progress">0</span><span>בתהליך</span></button>
+                                <button onclick="setFilter('due-soon')" data-filter="due-soon" class="filter-tab"><span id="count-due-soon">0</span><span>קרובות</span></button>
+                                <button onclick="setFilter('overdue')" data-filter="overdue" class="filter-tab"><span id="count-overdue">0</span><span>באיחור</span></button>
+                                <button onclick="setFilter('completed')" data-filter="completed" class="filter-tab"><span id="count-completed">0</span><span>הושלמו</span></button>
+                            </div>
                         </div>
                         <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
                             <svg class="w-20 h-20" viewBox="0 0 80 80">
@@ -94,31 +76,33 @@
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center">
                                 <span id="hero-progress-pct" class="text-base font-extrabold">0%</span>
-                                <span class="text-[9px] uppercase tracking-wider text-indigo-200 font-semibold">צוות</span>
+                                <span class="text-[9px] uppercase tracking-wider text-indigo-100 font-semibold">צוות</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- Recycle bin banner (shown only in the "deleted" view) -->
+                <div id="deleted-banner" class="hidden items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-200 text-xs font-bold">
+                    <span class="flex items-center gap-2"><i class="ph-bold ph-trash"></i>סל מחזור: מטלות ותתי-משימות שנמחקו בשבוע האחרון</span>
+                    <button onclick="setFilter('all')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shrink-0">חזרה</button>
+                </div>
+
                 <!-- Scope Toggle -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-800/90 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
-                    <button onclick="setScopeFilter('all')" id="scope-btn-all" class="py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-xs">
-                        <i class="ph-bold ph-users"></i><span>כל מטלות הצוות</span>
-                    </button>
-                    <button onclick="setScopeFilter('mine')" id="scope-btn-mine" class="py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
-                        <i class="ph-bold ph-user-focus"></i><span>משויך אליי</span><span id="count-mine" class="px-1.5 py-0.2 rounded-md text-[10px] bg-brand-500/15 text-brand-600 dark:text-brand-300">0</span>
-                    </button>
+                <div id="scope-toggle" class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <button onclick="setScopeFilter('all')" id="scope-btn-all" class="scope-btn"><i class="ph-bold ph-users"></i><span>כל מטלות הצוות</span></button>
+                    <button onclick="setScopeFilter('mine')" id="scope-btn-mine" class="scope-btn"><i class="ph-bold ph-user-focus"></i><span>משויך אליי</span><span id="count-mine" class="px-1.5 py-0.5 rounded-md text-[10px] bg-brand-500/15 text-brand-700 dark:text-brand-300">0</span></button>
                 </div>
 
                 <!-- Controls -->
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1">
                         <i class="ph ph-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                        <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="חיפוש מטלות..." class="w-full pr-10 pl-8 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition shadow-xs">
-                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i class="ph-fill ph-x-circle text-base"></i></button>
+                        <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="חיפוש מטלות..." class="field w-full pr-10 pl-8 py-2.5 rounded-2xl text-xs font-medium bg-white dark:bg-slate-800 shadow-sm">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="ph-fill ph-x-circle text-base"></i></button>
                     </div>
                     <div class="relative">
-                        <select id="sort-select" onchange="handleSort(this.value)" class="appearance-none bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl pr-3 pl-7 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-xs cursor-pointer">
+                        <select id="sort-select" onchange="handleSort(this.value)" class="field appearance-none rounded-2xl pr-3 pl-7 py-2.5 text-xs font-semibold bg-white dark:bg-slate-800 shadow-sm cursor-pointer">
                             <option value="dueDate">מיון: תאריך יעד</option>
                             <option value="priority">מיון: דחיפות</option>
                             <option value="course">מיון: קטגוריה</option>
@@ -133,12 +117,12 @@
 
             <!-- ==================== VIEW 2: SCHEDULE ==================== -->
             <section id="view-schedule" class="hidden space-y-5 animate-fade-in">
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-4 shadow-xs space-y-3">
+                <div class="card p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <div><h2 class="text-base font-bold">לוח זמנים — שבועיים קדימה</h2><p class="text-[11px] text-slate-500">לחיצה קצרה לבחירת יום · לחיצה ארוכה למספר ימים</p></div>
+                        <div><h2 class="text-base font-bold text-slate-900 dark:text-white">לוח זמנים — שבועיים קדימה</h2><p class="text-[11px] text-slate-500 dark:text-slate-400">לחיצה קצרה לבחירת יום · לחיצה ארוכה למספר ימים</p></div>
                         <span class="w-9 h-9 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center"><i class="ph-fill ph-calendar-check text-lg"></i></span>
                     </div>
-                    <div id="schedule-selection-bar" class="hidden items-center justify-between px-3 py-2 rounded-2xl bg-brand-50 text-xs"><span id="schedule-selection-text" class="font-bold text-brand-700"></span><button onclick="clearScheduleDaySelection()" class="text-rose-500 hover:underline">נקה בחירה</button></div>
+                    <div id="schedule-selection-bar" class="hidden items-center justify-between px-3 py-2 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-xs"><span id="schedule-selection-text" class="font-bold text-brand-700 dark:text-brand-300"></span><button onclick="clearScheduleDaySelection()" class="font-bold text-rose-700 dark:text-rose-300 hover:underline">נקה בחירה</button></div>
                     <div id="week-strip" class="grid grid-cols-7 gap-1.5 pt-1"></div>
                 </div>
                 <div id="schedule-buckets" class="space-y-5"></div>
@@ -147,30 +131,30 @@
             <!-- ==================== VIEW 3: ANALYTICS ==================== -->
             <section id="view-analytics" class="hidden space-y-4 animate-fade-in">
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-4 shadow-xs">
+                    <div class="card p-4">
                         <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">השלמת צוות</span><i class="ph-fill ph-check-fat text-emerald-500 text-base"></i></div>
-                        <p id="stat-completion-rate" class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">0%</p><p id="stat-completion-sub" class="text-[11px] text-slate-400">0 מתוך 0 הושלמו</p>
+                        <p id="stat-completion-rate" class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">0%</p><p id="stat-completion-sub" class="text-[11px] text-slate-500 dark:text-slate-400">0 מתוך 0 הושלמו</p>
                     </div>
-                    <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-4 shadow-xs">
-                        <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">התקדמות ממוצעת</span><i class="ph-fill ph-chart-line-up text-brand-500 text-base"></i></div>
-                        <p id="stat-avg-progress" class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">0%</p><p id="stat-subtasks-done" class="text-[11px] text-slate-400">0/0 תתי-משימות סומנו</p>
+                    <div class="card p-4">
+                        <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">תתי-משימות שבוצעו</span><i class="ph-fill ph-chart-line-up text-brand-500 text-base"></i></div>
+                        <p id="stat-avg-progress" class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">0%</p><p id="stat-subtasks-done" class="text-[11px] text-slate-500 dark:text-slate-400">0/0 תתי-משימות</p>
                     </div>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="card p-5 space-y-3">
                     <h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-kanban text-brand-500"></i>התפלגות לפי סטטוס</h3>
                     <div id="status-bar-stacked" class="h-3 w-full rounded-full bg-slate-100 dark:bg-slate-700 flex overflow-hidden"></div><div id="status-legend" class="grid grid-cols-3 gap-2 pt-1"></div>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="card p-5 space-y-3">
                     <h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-users-three text-emerald-500"></i>עומס מטלות לפי חבר צוות</h3>
                     <div id="assignee-breakdown" class="space-y-2.5"></div>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="card p-5 space-y-3">
                     <h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-flag-banner text-rose-500"></i>מטלות לפי רמת דחיפות</h3>
                     <div id="priority-bars" class="space-y-2.5"></div>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="card p-5 space-y-3">
                     <h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-folders text-amber-500"></i>עומס לפי קטגוריה</h3>
-                    <div id="course-breakdown" class="space-y-3"></div>
+                    <div id="course-breakdown" class="space-y-2"></div>
                 </div>
             </section>
 
@@ -178,142 +162,202 @@
             <section id="view-team" class="hidden space-y-4 animate-fade-in">
                 <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-5 shadow-lg space-y-3.5 border border-indigo-500/30">
                     <div class="flex justify-between gap-2">
-                        <div><span class="text-[10px] font-extrabold text-indigo-300">חדר עבודה משותף</span><h2 id="team-room-code-display" class="text-2xl font-black text-white" dir="ltr"></h2></div>
-                        <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-xs font-bold flex gap-1.5"><i class="ph-bold ph-copy"></i>העתק</button>
+                        <div><span class="text-[10px] font-extrabold text-indigo-200">חדר עבודה משותף</span><h2 id="team-room-code-display" class="text-2xl font-black text-white" dir="ltr"></h2></div>
+                        <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-xs font-bold flex gap-1.5 items-center"><i class="ph-bold ph-copy"></i>העתק</button>
                     </div>
-                    <p class="text-[11px] text-indigo-200/90">הפרופיל שלך מקושר לחדר הזה ולמטלות שלו.</p>
+                    <p class="text-[11px] text-indigo-100">הפרופיל שלך מקושר לחדר הזה ולמטלות שלו.</p>
                     <button onclick="openSwitchUser()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 transition text-white text-xs font-extrabold flex items-center justify-center gap-2"><i class="ph-bold ph-user-switch"></i>החלף משתמש או חדר</button>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-5 shadow-xs space-y-3">
-                    <div class="flex justify-between items-start gap-2"><div><h3 class="text-sm font-bold flex gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-bell-ringing text-brand-500 text-base"></i>התרעות Push</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">תזכורת לבדוק סטטוס מטלות, א׳–ה׳ ב-09:00 וב-13:00</p></div><span id="push-status-badge" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300 shrink-0">בודק...</span></div>
-                    <p id="push-status-hint" class="hidden text-[11px] text-slate-500 dark:text-slate-400"></p>
-                    <button id="push-enable-btn" onclick="subscribeUserToPush()" class="w-full py-2.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-500 transition text-white text-xs font-bold flex justify-center gap-2 shadow-sm"><i class="ph-bold ph-bell-ringing"></i>הפעל התרעות Push</button>
-                    <button id="push-disable-btn" onclick="unsubscribeUserFromPush()" class="hidden w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition text-slate-700 dark:text-slate-200 text-xs font-bold flex justify-center gap-2"><i class="ph-bold ph-bell-slash"></i>כבה התרעות במכשיר הזה</button>
+                <div class="card p-5 space-y-3">
+                    <div class="flex justify-between items-start gap-2"><div><h3 class="text-sm font-bold flex gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-bell-ringing text-brand-500 text-base"></i>התרעות Push</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">תזכורת לבדוק סטטוס מטלות, א׳–ה׳ ב-09:00 וב-13:00</p></div><span id="push-status-badge" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200 shrink-0">בודק...</span></div>
+                    <p id="push-status-hint" class="hidden text-[11px] text-slate-600 dark:text-slate-300"></p>
+                    <button id="push-enable-btn" onclick="subscribeUserToPush()" class="btn-primary w-full py-2.5"><i class="ph-bold ph-bell-ringing"></i>הפעל התרעות Push</button>
+                    <button id="push-disable-btn" onclick="unsubscribeUserFromPush()" class="hidden btn-secondary w-full py-2.5"><i class="ph-bold ph-bell-slash"></i>כבה התרעות במכשיר הזה</button>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-5 shadow-xs space-y-4">
-                    <div class="flex justify-between"><div><h3 class="text-sm font-bold flex gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-identification-badge text-brand-500 text-base"></i>הפרופיל שלך</h3></div><span id="profile-preview-avatar" class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold flex justify-center items-center shadow-sm">א</span></div>
+                <div class="card p-5 space-y-4">
+                    <div class="flex justify-between"><h3 class="text-sm font-bold flex gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-identification-badge text-brand-500 text-base"></i>הפרופיל שלך</h3><span id="profile-preview-avatar" class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold flex justify-center items-center shadow-sm">א</span></div>
                     <div class="space-y-3">
-                        <div><label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1">שם תצוגה</label><div class="flex gap-2"><input id="profile-name-input" type="text" maxlength="24" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500"><button onclick="saveUserProfile()" class="px-4 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">עדכן</button></div></div>
-                        <div><label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1.5">צבע אווטאר</label><div id="avatar-color-picker" class="flex gap-2"></div></div>
-                        <div class="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex justify-between gap-2 items-center"><div><span class="block text-[10px] font-bold text-slate-400 dark:text-slate-500">UID</span><code id="profile-uid-display" dir="ltr" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono break-all"></code></div><button onclick="copyUserUid()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition text-[10px] font-bold shrink-0">העתק</button></div>
+                        <div><label class="field-label">שם תצוגה</label><div class="flex gap-2"><input id="profile-name-input" type="text" maxlength="24" class="field flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold"><button onclick="saveUserProfile()" class="btn-primary px-4">עדכן</button></div></div>
+                        <div><label class="field-label">צבע אווטאר</label><div id="avatar-color-picker" class="flex gap-2"></div></div>
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-700 flex justify-between gap-2 items-center"><div><span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400">UID</span><code id="profile-uid-display" dir="ltr" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono break-all"></code></div><button onclick="copyUserUid()" class="btn-secondary px-2.5 py-1.5 text-[10px] shrink-0">העתק</button></div>
                     </div>
                 </div>
-                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-5 shadow-xs space-y-3">
-                    <div class="flex items-center justify-between"><h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-users text-emerald-500 text-base"></i>חברי חדר <span id="members-room-title" class="text-brand-500" dir="ltr"></span></h3><span id="members-count-badge" class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[11px] font-extrabold"></span></div>
+                <div class="card p-5 space-y-3">
+                    <div class="flex items-center justify-between"><h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-users text-emerald-500 text-base"></i>חברי חדר <span id="members-room-title" class="text-brand-600 dark:text-brand-400" dir="ltr"></span></h3><span id="members-count-badge" class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold"></span></div>
                     <div id="team-members-list" class="space-y-2"></div>
                 </div>
             </section>
         </main>
 
         <div id="action-bar-container" class="absolute bottom-20 inset-x-0 px-4 py-2.5 z-20 bg-gradient-to-t from-slate-50 dark:from-slate-900 to-transparent pointer-events-none">
-            <button onclick="openAssignmentModal()" class="w-full pointer-events-auto flex justify-center items-center gap-2 py-3.5 rounded-2xl bg-brand-600 text-white font-extrabold text-sm shadow-xl active:scale-[0.98]"><i class="ph-bold ph-plus text-lg"></i>הוסף מטלה חדשה</button>
+            <button onclick="openAssignmentModal()" class="w-full pointer-events-auto flex justify-center items-center gap-2 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm shadow-xl active:scale-[0.98]"><i class="ph-bold ph-plus text-lg"></i>הוסף מטלה חדשה</button>
         </div>
 
-        <nav class="shrink-0 h-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t flex items-center justify-around z-30">
-            <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn flex flex-col items-center gap-1 py-1 px-3"><i class="ph-fill ph-check-square-offset text-xl"></i><span class="text-[10px] font-bold">מטלות</span></button>
-            <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex flex-col items-center gap-1 py-1 px-3"><i class="ph-fill ph-calendar-blank text-xl"></i><span class="text-[10px] font-bold">לו״ז</span></button>
-            <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn flex flex-col items-center gap-1 py-1 px-3"><i class="ph-fill ph-chart-pie-slice text-xl"></i><span class="text-[10px] font-bold">נתונים</span></button>
-            <button onclick="switchTab('team')" data-tab="team" class="nav-btn flex flex-col items-center gap-1 py-1 px-3"><i class="ph-fill ph-users-three text-xl"></i><span class="text-[10px] font-bold">צוות</span></button>
+        <nav class="shrink-0 h-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 flex items-center justify-around z-30">
+            <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn"><i class="ph-fill ph-check-square-offset text-xl"></i><span class="text-[10px] font-bold">מטלות</span></button>
+            <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn"><i class="ph-fill ph-calendar-blank text-xl"></i><span class="text-[10px] font-bold">לו״ז</span></button>
+            <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn"><i class="ph-fill ph-chart-pie-slice text-xl"></i><span class="text-[10px] font-bold">נתונים</span></button>
+            <button onclick="switchTab('team')" data-tab="team" class="nav-btn"><i class="ph-fill ph-users-three text-xl"></i><span class="text-[10px] font-bold">צוות</span></button>
         </nav>
 
-        <!-- Modals -->
-        <div id="assignment-modal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex flex-col justify-end">
-            <div class="bg-white dark:bg-slate-900 rounded-t-[32px] max-h-[92%] flex flex-col border-t border-slate-200 dark:border-slate-800 shadow-2xl animate-slide-up">
-                <div class="pt-3 pb-2 px-6 border-b border-slate-100 dark:border-slate-800 shrink-0"><div class="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3"></div><div class="flex justify-between items-center"><h2 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">הוספת מטלה</h2><button onclick="closeAssignmentModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex justify-center items-center hover:text-slate-800 dark:hover:text-white"><i class="ph-bold ph-x text-sm"></i></button></div></div>
+        <!-- ==================== TASK EDITOR ==================== -->
+        <div id="assignment-modal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex flex-col justify-end">
+            <div class="modal-panel rounded-t-[32px] max-h-[92%] flex flex-col border-t animate-slide-up">
+                <div class="pt-3 pb-2 px-6 border-b border-slate-100 dark:border-slate-800 shrink-0"><div class="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3"></div><div class="flex justify-between items-center"><h2 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">הוספת מטלה</h2><button type="button" onclick="closeAssignmentModal()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x text-sm"></i></button></div></div>
                 <form id="assignment-form" onsubmit="saveAssignment(event)" class="overflow-y-auto no-scrollbar p-6 space-y-4 flex-1">
                     <input type="hidden" id="field-id">
-                    <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">שם המטלה *</label><input id="field-title" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none focus:ring-2 focus:ring-brand-500"></div>
+                    <div><label class="field-label" for="field-title">שם המטלה *</label><input id="field-title" type="text" required maxlength="300" class="field w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between"><label class="field-label" for="field-category">קטגוריה</label><button type="button" onclick="openCategoriesModal()" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline mb-1.5">ניהול קטגוריות</button></div>
+                        <div class="flex gap-1.5"><select id="field-category" class="field flex-1 px-3 py-2.5 rounded-2xl text-xs font-semibold"></select><button type="button" onclick="toggleCustomCategoryInput()" aria-label="הוסף קטגוריה" class="px-3.5 py-2.5 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 text-sm font-extrabold">+</button></div>
+                        <div id="custom-category-box" class="hidden mt-2 gap-2"><input id="field-custom-category" type="text" maxlength="30" placeholder="שם קטגוריה חדשה..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomCategory();}" class="field flex-1 px-3 py-2 rounded-xl text-xs"><button type="button" onclick="addCustomCategory()" class="btn-primary px-3 py-2 text-xs">הוסף</button><button type="button" onclick="toggleCustomCategoryInput(false)" class="btn-secondary px-3 py-2 text-xs">ביטול</button></div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-3">
-                        <div class="space-y-2"><label class="block text-xs font-bold text-slate-500 dark:text-slate-400">קטגוריה</label><div class="flex gap-1.5"><select id="field-category" class="flex-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500"></select><button type="button" onclick="toggleCustomCategoryInput()" class="px-3 py-2.5 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 text-xs font-bold">+</button></div><div id="custom-category-box" class="hidden flex gap-2 pt-0.5"><input id="field-custom-category" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-brand-400 text-xs outline-none"><button type="button" onclick="addCustomCategory()" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">הוסף</button></div></div>
-                        <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">אחראי</label><select id="field-assignee" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500"></select></div>
+                        <div><label class="field-label" for="field-assignee">אחראי</label><select id="field-assignee" class="field w-full px-3 py-2.5 rounded-2xl text-xs font-semibold"></select></div>
+                        <div><label class="field-label" for="field-recurrence">חזרה</label><select id="field-recurrence" class="field w-full px-3 py-2.5 rounded-2xl text-xs font-semibold"><option value="none">ללא חזרה</option><option value="weekly">כל שבוע</option><option value="monthly">כל חודש</option></select></div>
                     </div>
-                    <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">תאריך הגשה</label><input id="field-date" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium outline-none focus:ring-2 focus:ring-brand-500"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">רמת דחיפות</label><div class="grid grid-cols-4 gap-2" id="priority-selector"><button type="button" onclick="selectPriority('low')" data-prio="low" class="prio-btn py-2 rounded-xl text-xs font-bold border transition">נמוכה</button><button type="button" onclick="selectPriority('medium')" data-prio="medium" class="prio-btn py-2 rounded-xl text-xs font-bold border transition">בינונית</button><button type="button" onclick="selectPriority('high')" data-prio="high" class="prio-btn py-2 rounded-xl text-xs font-bold border transition">גבוהה</button><button type="button" onclick="selectPriority('critical')" data-prio="critical" class="prio-btn py-2 rounded-xl text-xs font-bold border transition">קריטית</button></div></div>
+
+                    <div>
+                        <div class="flex items-center justify-between"><label class="field-label" for="field-date">תאריך הגשה</label><button type="button" onclick="document.getElementById('field-date').value=''" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:underline mb-1.5">ללא תאריך</button></div>
+                        <input id="field-date" type="date" class="field w-full px-3.5 py-2.5 rounded-2xl text-xs font-medium">
+                        <p id="recurrence-hint" class="hidden mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">במטלה חוזרת: כשהיא מסומנת כהושלמה, נוצרת אוטומטית המטלה הבאה (שבוע/חודש אחרי תאריך ההגשה).</p>
+                    </div>
+
+                    <div><span class="field-label">רמת דחיפות</span><div class="grid grid-cols-4 gap-2" id="priority-selector"><button type="button" onclick="selectPriority('low')" data-prio="low" class="prio-btn">נמוכה</button><button type="button" onclick="selectPriority('medium')" data-prio="medium" class="prio-btn">בינונית</button><button type="button" onclick="selectPriority('high')" data-prio="high" class="prio-btn">גבוהה</button><button type="button" onclick="selectPriority('critical')" data-prio="critical" class="prio-btn">קריטית</button></div></div>
+
                     <div class="grid grid-cols-2 gap-3 items-center">
-                        <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">סטטוס</label><select id="field-status" onchange="handleStatusChange(this.value)" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500"><option value="todo">טרם התחיל</option><option value="in-progress">בתהליך</option><option value="completed">הושלם</option></select></div>
-                        <div><div class="flex justify-between mb-1.5"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">התקדמות</label><span id="field-progress-label" class="text-xs font-extrabold text-brand-500">0%</span></div><input id="field-progress" type="range" min="0" max="100" step="5" value="0" oninput="handleSliderInput(this.value)" class="w-full"></div>
+                        <div><label class="field-label" for="field-status">סטטוס</label><select id="field-status" onchange="handleStatusChange(this.value)" class="field w-full px-3 py-2.5 rounded-2xl text-xs font-semibold"><option value="todo">טרם התחיל</option><option value="in-progress">בתהליך</option><option value="completed">הושלם</option></select></div>
+                        <div><div class="flex justify-between mb-1.5"><label class="text-xs font-bold text-slate-600 dark:text-slate-300" for="field-progress">התקדמות</label><span id="field-progress-label" class="text-xs font-extrabold text-brand-600 dark:text-brand-400">0%</span></div><input id="field-progress" type="range" min="0" max="100" step="5" value="0" oninput="handleSliderInput(this.value)" class="w-full"></div>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5"><div class="flex justify-between"><label class="text-xs font-bold flex gap-1.5 text-slate-700 dark:text-slate-300"><i class="ph-bold ph-list-checks text-brand-500"></i>תתי-משימות</label></div><div class="space-y-2"><input id="new-subtask-input" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-brand-500"><div class="flex gap-2"><button type="button" onclick="addModalSubtask()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">הוסף תת-משימה</button></div></div><div id="modal-subtasks-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div></div>
-                    <div><label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">הערות</label><textarea id="field-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-brand-500"></textarea></div>
-                    <div class="pt-2 flex gap-2"><button type="button" onclick="closeAssignmentModal()" class="w-1/3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">ביטול</button><button type="submit" class="w-2/3 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-lg shadow-brand-600/30 transition">שמור מטלה</button></div>
+
+                    <div class="bg-slate-100 dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <label class="text-xs font-bold flex gap-1.5 items-center text-slate-700 dark:text-slate-200" for="new-subtask-input"><i class="ph-bold ph-list-checks text-brand-500"></i>תתי-משימות</label>
+                        <div class="flex gap-2"><input id="new-subtask-input" type="text" placeholder="תת-משימה חדשה..." onkeydown="if(event.key==='Enter'){event.preventDefault();addModalSubtask();}" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs outline-none focus:ring-2 focus:ring-brand-500"><button type="button" onclick="addModalSubtask()" class="btn-primary px-3 py-2 text-xs shrink-0">הוסף</button></div>
+                        <div id="modal-subtasks-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                    </div>
+
+                    <div><label class="field-label" for="field-notes">הערות</label><textarea id="field-notes" rows="2" class="field w-full px-3.5 py-2.5 rounded-2xl text-xs"></textarea></div>
+                    <div class="pt-2 flex gap-2"><button type="button" onclick="closeAssignmentModal()" class="btn-secondary w-1/3 py-3">ביטול</button><button type="submit" class="btn-primary w-2/3 py-3 shadow-lg shadow-brand-600/30">שמור מטלה</button></div>
                 </form>
             </div>
         </div>
 
-        <div id="postpone-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-6"><div class="bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-xs space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in"><div class="flex justify-between items-center"><h3 class="text-base font-bold flex gap-2 text-slate-900 dark:text-white">דחייה</h3><button onclick="closePostponeModal()" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x"></i></button></div><p id="postpone-task-title" class="text-xs font-bold text-slate-700 dark:text-slate-300 truncate"></p><div><input id="postpone-date-input" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500"></div><div class="flex gap-2 pt-1"><button onclick="closePostponeModal()" class="w-1/2 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-bold">ביטול</button><button onclick="confirmPostponeTask()" class="w-1/2 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white transition text-xs font-bold shadow-md shadow-amber-500/20">עדכן ודחה</button></div></div></div>
-        
-        <div id="nodate-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-6"><div class="bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-xs space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in"><div class="flex items-center gap-2.5 text-amber-500"><i class="ph-fill ph-warning-circle text-2xl"></i><h3 class="text-base font-extrabold text-slate-900 dark:text-white">ללא תאריך הגשה</h3></div><p class="text-xs text-slate-600 dark:text-slate-400">האם לשמור מטלה ללא תאריך יעד?</p><div class="flex gap-2 pt-1"><button onclick="closeNoDateModal()" class="w-1/2 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-bold">חזור</button><button onclick="proceedSaveWithoutDate()" class="w-1/2 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white transition text-xs font-bold shadow-md shadow-brand-600/30">כן</button></div></div></div>
-        
-        <div id="data-modal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-6"><div class="bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-xs space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in"><div class="flex justify-between items-center"><h3 class="text-base font-bold flex gap-2 text-slate-900 dark:text-white">הגדרות מתקדמות</h3><button onclick="closeDataMenu()" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x"></i></button></div>
+        <!-- ==================== POSTPONE ==================== -->
+        <div id="postpone-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-6"><div class="modal-panel rounded-3xl p-5 w-full max-w-xs space-y-4 border animate-fade-in"><div class="flex justify-between items-center"><h3 class="text-base font-bold flex gap-2 items-center text-slate-900 dark:text-white"><i class="ph-bold ph-calendar-plus text-amber-500"></i>דחייה</h3><button onclick="closePostponeModal()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div><p id="postpone-task-title" class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate"></p><div><input id="postpone-date-input" type="date" class="field w-full px-3.5 py-2.5 rounded-2xl text-xs font-bold"></div><div class="flex gap-2 pt-1"><button onclick="closePostponeModal()" class="btn-secondary w-1/2 py-2.5">ביטול</button><button onclick="confirmPostponeTask()" class="w-1/2 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 transition text-xs font-extrabold shadow-md shadow-amber-500/20">עדכן ודחה</button></div></div></div>
+
+        <!-- ==================== NO DATE WARNING ==================== -->
+        <div id="nodate-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-6"><div class="modal-panel rounded-3xl p-5 w-full max-w-xs space-y-4 border animate-fade-in"><div class="flex items-center gap-2.5 text-amber-500"><i class="ph-fill ph-warning-circle text-2xl"></i><h3 class="text-base font-extrabold text-slate-900 dark:text-white">ללא תאריך הגשה</h3></div><p class="text-xs text-slate-600 dark:text-slate-300">האם לשמור מטלה ללא תאריך יעד?</p><div class="flex gap-2 pt-1"><button onclick="closeNoDateModal()" class="btn-secondary w-1/2 py-2.5">חזור</button><button onclick="proceedSaveWithoutDate()" class="btn-primary w-1/2 py-2.5">כן, שמור</button></div></div></div>
+
+        <!-- ==================== SETTINGS MENU ==================== -->
+        <div id="data-modal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-6"><div class="modal-panel rounded-3xl p-5 w-full max-w-xs space-y-4 border animate-fade-in"><div class="flex justify-between items-center"><h3 class="text-base font-bold text-slate-900 dark:text-white">הגדרות ואפשרויות</h3><button onclick="closeDataMenu()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div>
             <div class="space-y-2 pt-1">
-                <button onclick="toggleTheme()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-bold flex items-center gap-3"><i class="ph-fill ph-sun text-amber-400 text-base"></i><span>ערכת נושא (בהיר/כהה)</span></button>
-                <button onclick="closeDataMenu(); switchTab('team');" class="w-full py-2.5 px-4 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-500/25 transition text-xs font-bold flex items-center gap-3"><i class="ph-fill ph-bell-ringing text-brand-500 text-base"></i><span>התרעות Push</span></button>
-                <button onclick="openFeedbackModal()" class="w-full py-2.5 px-4 rounded-2xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-500/25 transition text-xs font-bold flex items-center gap-3"><i class="ph-fill ph-lightbulb text-sky-500 text-base"></i><span>הצעת ייעול או דיווח תקלה</span></button>
-                <button onclick="exportAssignmentsExcel()" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition text-xs font-bold flex items-center gap-3"><i class="ph-fill ph-file-csv text-emerald-500 text-base"></i><span>ייצוא גיבוי Excel מורחב</span></button>
-                <button onclick="clearRoomTasks()" class="w-full py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition text-xs font-bold flex items-center gap-3"><i class="ph-bold ph-trash text-rose-500 text-base"></i><span>נקה מטלות בחדר</span></button>
+                <button onclick="toggleTheme()" class="menu-item bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ph-fill ph-sun text-amber-500 text-base"></i><span>ערכת נושא (בהיר/כהה)</span></button>
+                <button onclick="closeDataMenu(); switchTab('team');" class="menu-item bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-500/25"><i class="ph-fill ph-bell-ringing text-brand-500 text-base"></i><span>התרעות Push</span></button>
+                <button onclick="openCategoriesModal()" class="menu-item bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/25"><i class="ph-fill ph-tag text-amber-500 text-base"></i><span>ניהול קטגוריות</span></button>
+                <button onclick="openBackupModal()" class="menu-item bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"><i class="ph-fill ph-file-xls text-emerald-500 text-base"></i><span>גיבוי ושחזור (Excel)</span></button>
+                <button onclick="closeDataMenu(); setFilter('deleted');" class="menu-item bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ph-fill ph-recycle text-slate-500 dark:text-slate-400 text-base"></i><span>סל מחזור (נמחקו בשבוע האחרון)</span></button>
+                <button onclick="openFeedbackModal()" class="menu-item bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25"><i class="ph-fill ph-lightbulb text-sky-500 text-base"></i><span>הצעות ייעול ודיווח תקלות</span></button>
+                <button onclick="clearRoomTasks()" class="menu-item bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25"><i class="ph-bold ph-trash text-rose-500 text-base"></i><span>נקה מטלות בחדר</span></button>
+            </div>
+            <button onclick="openWhatsNew()" class="w-full pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 flex items-center justify-center gap-1.5"><i class="ph-bold ph-info"></i><span>גרסה <span id="app-version-label" dir="ltr"></span> · מה חדש</span></button>
+        </div></div>
+
+        <!-- ==================== CATEGORIES MANAGER ==================== -->
+        <div id="categories-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-5"><div class="modal-panel rounded-3xl p-5 w-full max-w-sm max-h-[85%] flex flex-col gap-3 border animate-fade-in">
+            <div class="flex justify-between items-center shrink-0"><h3 class="text-base font-bold flex gap-2 items-center text-slate-900 dark:text-white"><i class="ph-fill ph-tag text-amber-500"></i>קטגוריות החדר</h3><button onclick="closeCategoriesModal()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">הקטגוריות נשמרות לכל חברי החדר. שינוי שם מעדכן גם את המטלות.</p>
+            <form onsubmit="event.preventDefault(); addCategoryFromManager();" class="flex gap-2 shrink-0"><input id="new-category-input" type="text" maxlength="30" placeholder="קטגוריה חדשה..." class="field flex-1 px-3 py-2 rounded-xl text-xs"><button type="submit" class="btn-primary px-3 py-2 text-xs">הוסף</button></form>
+            <div id="categories-list" class="space-y-2 overflow-y-auto no-scrollbar"></div>
+        </div></div>
+
+        <!-- ==================== BACKUP & RESTORE ==================== -->
+        <div id="backup-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-5"><div class="modal-panel rounded-3xl p-5 w-full max-w-sm max-h-[88%] flex flex-col gap-3 border animate-fade-in">
+            <div class="flex justify-between items-center shrink-0"><h3 class="text-base font-bold flex gap-2 items-center text-slate-900 dark:text-white"><i class="ph-fill ph-file-xls text-emerald-500"></i>גיבוי ושחזור</h3><button onclick="closeBackupModal()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div>
+            <div class="overflow-y-auto no-scrollbar space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">גיבוי מלא של החדר</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">קובץ Excel עם כל המטלות (כולל שהושלמו ונמחקו), כל תת-משימה, דחיות, יומן פעילות, קטגוריות וחברי צוות.</p>
+                    <button id="backup-export-btn" onclick="exportBackupExcel()" class="btn-primary w-full py-2.5 bg-emerald-700 hover:bg-emerald-600"><i class="ph-bold ph-download-simple"></i>הורד גיבוי Excel</button>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">שחזור מקובץ גיבוי</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">בחר/י קובץ גיבוי של AirTasks. המטלות יוחזרו לחדר הנוכחי; מטלות שנוספו אחרי הגיבוי לא יימחקו.</p>
+                    <input id="backup-file-input" type="file" accept=".xlsx" class="hidden" onchange="handleBackupFile(this)">
+                    <button onclick="document.getElementById('backup-file-input').click()" class="btn-secondary w-full py-2.5"><i class="ph-bold ph-upload-simple"></i>בחר קובץ גיבוי</button>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">גיבויים אוטומטיים</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">השרת שומר גיבוי של כל חדר בכל יום חמישי ב-20:00 (8 השבועות האחרונים).</p>
+                    <div id="auto-backups-list" class="space-y-1.5"></div>
+                </div>
             </div>
         </div></div>
 
-        <!-- NEW FEEDBACK MODAL -->
-        <div id="feedback-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-6"><div class="bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-xs space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in"><div class="flex justify-between items-center"><h3 class="text-base font-bold flex gap-2 text-slate-900 dark:text-white"><i class="ph-fill ph-lightbulb text-sky-500"></i>שליחת משוב</h3><button onclick="closeFeedbackModal()" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x"></i></button></div><textarea id="feedback-text" rows="4" placeholder="יש לך רעיון לפיצ'ר חדש? מצאת באג? נשמח לשמוע..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-sky-500"></textarea><div class="flex gap-2 pt-1"><button onclick="closeFeedbackModal()" class="w-1/3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-bold">ביטול</button><button onclick="submitFeedback()" class="w-2/3 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white transition text-xs font-bold shadow-md shadow-sky-500/20">שלח משוב</button></div></div></div>
+        <!-- ==================== SUGGESTIONS / FEEDBACK ==================== -->
+        <div id="feedback-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-5"><div class="modal-panel rounded-3xl p-5 w-full max-w-sm max-h-[88%] flex flex-col gap-3 border animate-fade-in">
+            <div class="flex justify-between items-center shrink-0"><h3 class="text-base font-bold flex gap-2 items-center text-slate-900 dark:text-white"><i class="ph-fill ph-lightbulb text-sky-500"></i>הצעות ייעול ותקלות</h3><button onclick="closeFeedbackModal()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div>
+            <div class="shrink-0 space-y-2">
+                <textarea id="feedback-text" rows="3" maxlength="2000" placeholder="יש לך רעיון לפיצ'ר חדש? מצאת באג? נשמח לשמוע..." class="field w-full px-3.5 py-2.5 rounded-2xl text-xs"></textarea>
+                <button onclick="submitFeedback()" class="btn-primary w-full py-2.5 bg-sky-700 hover:bg-sky-600"><i class="ph-bold ph-paper-plane-tilt"></i>שלח הצעה</button>
+            </div>
+            <div class="flex items-center justify-between shrink-0 pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-xs font-bold text-slate-700 dark:text-slate-200 pt-2">רשימת ההצעות</span><select id="feedback-filter" onchange="renderFeedbackList()" class="field mt-2 px-2 py-1 rounded-lg text-[11px] font-bold"><option value="all">הכל</option><option value="open">פתוחות</option><option value="done">בוצעו</option></select></div>
+            <div id="feedback-list" class="space-y-2 overflow-y-auto no-scrollbar"></div>
+        </div></div>
 
-<!-- USER IDENTITY MODAL -->
+        <!-- ==================== WHAT'S NEW ==================== -->
+        <div id="whatsnew-modal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-5"><div class="modal-panel rounded-3xl p-5 w-full max-w-sm max-h-[85%] flex flex-col gap-3 border animate-fade-in">
+            <div class="flex justify-between items-center shrink-0"><h3 class="text-base font-bold flex gap-2 items-center text-slate-900 dark:text-white"><i class="ph-fill ph-sparkle text-brand-500"></i>מה חדש</h3><button onclick="closeWhatsNew()" aria-label="סגור" class="icon-btn"><i class="ph-bold ph-x"></i></button></div>
+            <div id="whatsnew-list" class="space-y-4 overflow-y-auto no-scrollbar"></div>
+        </div></div>
+
+        <!-- ==================== CONFIRM DIALOG ("are you sure?") ==================== -->
+        <div id="confirm-modal" class="hidden absolute inset-0 z-[90] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-6"><div class="modal-panel rounded-3xl p-5 w-full max-w-xs space-y-4 border animate-fade-in">
+            <div class="flex items-center gap-2.5"><span id="confirm-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"></span><h3 id="confirm-title" class="text-base font-extrabold text-slate-900 dark:text-white"></h3></div>
+            <p id="confirm-message" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line"></p>
+            <div class="flex gap-2 pt-1"><button id="confirm-cancel" class="btn-secondary w-1/2 py-2.5">ביטול</button><button id="confirm-ok" class="w-1/2 py-2.5 rounded-2xl text-white text-xs font-extrabold transition"></button></div>
+        </div></div>
+
+        <!-- ==================== USER IDENTITY ==================== -->
         <div id="identity-modal" class="hidden absolute inset-0 z-[100] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-5 overflow-y-auto">
-            <div class="relative bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-sm space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in text-center my-auto">
-                <button id="identity-close-btn" type="button" onclick="closeIdentityModal()" aria-label="סגור" class="hidden absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex justify-center items-center hover:text-slate-800 dark:hover:text-white"><i class="ph-bold ph-x text-sm"></i></button>
+            <div class="relative modal-panel rounded-3xl p-5 w-full max-w-sm space-y-4 border animate-fade-in text-center my-auto">
+                <button id="identity-close-btn" type="button" onclick="closeIdentityModal()" aria-label="סגור" class="hidden absolute top-4 left-4 icon-btn"><i class="ph-bold ph-x text-sm"></i></button>
                 <div class="space-y-1">
-                    <div class="w-11 h-11 bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 rounded-2xl mx-auto flex items-center justify-center mb-1.5">
-                        <i class="ph-fill ph-hand-waving text-2xl"></i>
-                    </div>
+                    <div class="w-11 h-11 bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 rounded-2xl mx-auto flex items-center justify-center mb-1.5"><i class="ph-fill ph-hand-waving text-2xl"></i></div>
                     <h3 class="text-lg font-black text-slate-900 dark:text-white">ברוך הבא ל-AirTasks</h3>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">בחר חדר עבודה והזדהה כדי להתחיל</p>
                 </div>
-                
                 <div class="space-y-3.5 text-right">
-                    <!-- SECTION 1: ROOM SELECTION -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
-                        <label class="block text-[10px] font-extrabold text-brand-600 dark:text-brand-400 uppercase tracking-wider">1. חדר עבודה</label>
-                        
-                        <div>
-                            <select id="identity-existing-room-select" onchange="onIdentityRoomChange()" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right outline-none focus:ring-2 focus:ring-brand-500">
-                                <option value="DEFAULT-TEAM">DEFAULT-TEAM</option>
-                            </select>
-                        </div>
-
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <label class="block text-[10px] font-extrabold text-brand-700 dark:text-brand-300 uppercase tracking-wider" for="identity-existing-room-select">1. חדר עבודה</label>
+                        <select id="identity-existing-room-select" onchange="onIdentityRoomChange()" dir="ltr" class="field w-full px-3 py-2 rounded-xl text-xs font-bold text-right bg-white dark:bg-slate-900"><option value="DEFAULT-TEAM">DEFAULT-TEAM</option></select>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] text-slate-400 font-bold shrink-0">או חדר חדש:</span>
-                            <input id="identity-new-room-input" oninput="onIdentityRoomChange()" type="text" dir="ltr" placeholder="הקלד קוד חדר..." class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase text-right outline-none focus:ring-2 focus:ring-brand-500">
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 font-bold shrink-0">או חדר חדש:</span>
+                            <input id="identity-new-room-input" oninput="onIdentityRoomChange()" type="text" dir="ltr" placeholder="הקלד קוד חדר..." class="field flex-1 px-3 py-1.5 rounded-xl text-xs font-bold uppercase text-right bg-white dark:bg-slate-900">
                         </div>
                     </div>
-
-                    <!-- SECTION 2: USER IDENTIFICATION -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
-                        <label class="block text-[10px] font-extrabold text-brand-600 dark:text-brand-400 uppercase tracking-wider">2. מי את/ה?</label>
-
-                        <!-- Existing users in the chosen room (tap your name) -->
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">כבר השתמשת באפליקציה? לחץ/י על השם שלך:</p>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <span class="block text-[10px] font-extrabold text-brand-700 dark:text-brand-300 uppercase tracking-wider">2. מי את/ה?</span>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">כבר השתמשת באפליקציה? לחץ/י על השם שלך:</p>
                         <div id="identity-existing-names" class="flex flex-wrap gap-2"></div>
-
                         <div class="relative flex items-center py-0.5">
                             <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
-                            <span class="shrink-0 px-2 text-[10px] font-bold text-slate-400">או משתמש/ת חדש/ה</span>
+                            <span class="shrink-0 px-2 text-[10px] font-bold text-slate-500 dark:text-slate-400">או משתמש/ת חדש/ה</span>
                             <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
                         </div>
-
-                        <!-- New User -->
                         <form onsubmit="event.preventDefault(); submitIdentity();" class="flex gap-2">
-                            <input id="identity-new-input" type="text" maxlength="24" placeholder="הזן את שמך..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500">
-                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition shadow-sm shrink-0">הצטרף</button>
+                            <input id="identity-new-input" type="text" maxlength="24" placeholder="הזן את שמך..." class="field flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900">
+                            <button type="submit" class="btn-primary px-3.5 py-2 shrink-0">הצטרף</button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
 
-        
-        <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2 whitespace-nowrap"><i class="ph-fill ph-check-circle text-emerald-400 dark:text-emerald-500 text-base"></i><span id="toast-msg">סונכרן</span><button id="toast-action" type="button" class="hidden mr-1 px-2.5 py-1 rounded-xl bg-white/15 dark:bg-slate-900/10 text-amber-300 dark:text-brand-600 font-extrabold hover:bg-white/25"></button></div>
+        <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute top-14 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2 whitespace-nowrap"><i class="ph-fill ph-check-circle text-emerald-400 dark:text-emerald-600 text-base"></i><span id="toast-msg">סונכרן</span><button id="toast-action" type="button" class="hidden mr-1 px-2.5 py-1 rounded-xl bg-white/15 dark:bg-slate-900/10 text-amber-300 dark:text-brand-700 font-extrabold hover:bg-white/25"></button></div>
     </div>
 
-    <script type="module" src="./app.js?v=4"></script>
+    <script type="module" src="./app.js?v=1.3.0"></script>
 </body>
 </html>

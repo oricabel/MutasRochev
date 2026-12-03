@@ -1,8 +1,8 @@
 // Service Worker with Push Notification and offline app-shell support
 // Bump CACHE_NAME whenever you publish a new version of index.html.
-const CACHE_NAME = 'airtasks-shell-v4';
+const CACHE_NAME = 'airtasks-shell-1.3.0';
 const APP_SHELL = [
-  './', './index.html', './app.js?v=4', './tailwind.css?v=4', './styles.css?v=4',
+  './', './index.html', './app.js?v=1.3.0', './tailwind.css?v=1.3.0', './styles.css?v=1.3.0',
   './manifest.json', './icon-192.png?v=2', './icon-512.png?v=2'
 ];
 
