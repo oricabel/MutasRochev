@@ -10,7 +10,23 @@ Each version lists what changed and the commit message to use when uploading it 
 
 Version numbers: `MAJOR.MINOR.PATCH`. Raise PATCH for small fixes (1.3.0 → 1.3.1), MINOR for new features (1.3.0 → 1.4.0).
 
-Your data is never affected by an update. Tasks, rooms, categories and suggestions live in Firebase, and the name/room saved on each phone use the same storage keys in every version.
+An update never deletes saved data. Tasks, rooms, categories and suggestions live in Firebase, and the name/room saved on each phone use the same storage keys in every version. Before 1.3.1, a task that had not reached Firebase yet (bad connection) existed only in the open app and was lost when the app reloaded. Since 1.3.1 such tasks are kept on the phone and marked "לא נשמר עדיין".
+
+---
+
+## 1.3.1 – 03/12/2026
+
+**Website commit message:**
+```
+v1.3.1: keep unsent tasks on the phone, "not yet saved" marks, must pick a room on first open
+```
+Push server and Firestore rules: no change.
+
+- Tasks and edits that haven't reached the cloud yet are stored on the phone (Firestore offline storage), so closing, reloading or updating the app no longer loses them. They are sent automatically when the connection returns.
+- A task waiting to be sent shows a "לא נשמר עדיין" chip, and an amber banner says how many are waiting. It also shows when the phone is offline, and says when the connection to the cloud seems slow or blocked.
+- If the cloud refuses a save, a clear "המטלה לא נשמרה" window appears with a "נסה שוב" button, instead of a short message at the bottom.
+- The app warns before closing a browser tab while changes are still waiting.
+- First open on a new phone (or after storage was cleared): no room is pre-selected any more, so nobody lands in DEFAULT-TEAM by mistake. Typing a name that exists in exactly one room joins that room's existing profile.
 
 ---
 

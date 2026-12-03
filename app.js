@@ -2,14 +2,20 @@
 // Using rock-solid Firebase v10.14.1 to avoid missing CDN script issues (404 errors)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, collection, query, where, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, collection, query, where, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 // ---------- Version ----------
 // When you release: raise APP_VERSION, add an entry to CHANGELOG below and in CHANGELOG.md,
 // and raise ?v= in index.html and CACHE_NAME in sw.js.
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const CHANGELOG = [
+    { version: '1.3.1', date: '03/12/2026', items: [
+        'מטלה שעוד לא נשלחה לענן נשמרת בטלפון ולא נעלמת כשסוגרים או מעדכנים את האפליקציה',
+        'סימון "לא נשמר עדיין" על מטלה שממתינה לשליחה, והודעה כשאין חיבור',
+        'אם הענן דוחה שמירה מופיע חלון ברור עם "נסה שוב"',
+        'בכניסה ראשונה חייבים לבחור חדר (לא נכנסים בטעות ל-DEFAULT-TEAM)'
+    ] },
     { version: '1.3.0', date: '03/12/2026', items: [
         'מצב כהה ובהיר תוקנו בכל המסכים והחלונות (כולל תתי-משימות)',
         'שמירת מטלה סוגרת את החלון מיד',
@@ -106,6 +112,7 @@ let hasIdentified = Boolean(userProfile.name && savedRoom);
 let membersLoaded = false, identityModalOpen = false, memberLinkPromise = null;
 let allRoomTasks = [], allRoomMembers = [], allMembersRaw = [], allAvailableRooms = ['DEFAULT-TEAM'];
 let roomSettings = { categories: [] };
+let pendingTaskIds = new Set(), pendingSince = 0, syncTimer = null;
 let feedbackItems = [], feedbackError = '', editingFeedbackId = null, editingCategoryIndex = null, editingCategoryColor = null;
 
 const membersCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'workspace_members');
@@ -279,6 +286,11 @@ async function initApp() {
     else updatePushStatusUI();
     // Permission may be changed in the phone settings while the app is in the background
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') updatePushStatusUI(); });
+    window.addEventListener('online', updateSyncBanner);
+    window.addEventListener('offline', updateSyncBanner);
+    // Unsent changes survive a reload, but warn anyway when they haven't reached the cloud yet
+    window.addEventListener('beforeunload', (e) => { if (pendingTaskIds.size) { e.preventDefault(); e.returnValue = ''; } });
+    updateSyncBanner();
     try {
         app = initializeApp(firebaseConfig);
         if (APP_CHECK_SITE_KEY) {
@@ -288,7 +300,9 @@ async function initApp() {
             catch (e) { console.error('App Check init failed:', e); }
         }
         auth = getAuth(app);
-        db = getFirestore(app);
+        // Unsent changes are kept in the phone's storage (IndexedDB), so closing or updating the app does not lose them.
+        try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+        catch (e) { console.warn('Offline storage unavailable, using memory only', e); db = getFirestore(app); }
         onAuthStateChanged(auth, async (u) => {
             if (!u) return;
             currentUser = u;
@@ -360,7 +374,7 @@ function setupMembersListener() {
     if (unsubscribeMembers) return; // one listener for all rooms (the popup needs every room's names)
     unsubscribeMembers = onSnapshot(membersCol(), (snap) => {
         const byKey = new Map();
-        const rooms = new Set(['DEFAULT-TEAM']);
+        const rooms = new Set();
         snap.forEach(d => {
             const data = d.data();
             if (!data.roomCode || !isValidName(data.name)) return;
@@ -377,7 +391,7 @@ function setupMembersListener() {
             byKey.set(key, keep);
         });
         allMembersRaw = Array.from(byKey.values());
-        rooms.add(currentRoom);
+        if (hasIdentified) rooms.add(currentRoom);
         allAvailableRooms = Array.from(rooms).sort();
         membersLoaded = true;
         refreshRoomMembers();
@@ -399,17 +413,38 @@ function setupTasksListener() {
     // Only this room's tasks are downloaded. DEFAULT-TEAM also holds very old tasks saved without a roomCode,
     // which a where() query cannot match, so that one room still filters on the device.
     const q = room === 'DEFAULT-TEAM' ? tasksCol() : query(tasksCol(), where('roomCode', '==', room));
-    unsubscribeTasks = onSnapshot(q, (snap) => {
-        const raw = [];
+    // includeMetadataChanges: also tells which tasks are saved only on this phone so far (not yet in the cloud)
+    unsubscribeTasks = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+        const raw = [], pending = new Set();
         snap.forEach(d => {
             const data = d.data();
+            if (d.metadata && d.metadata.hasPendingWrites) pending.add(d.id);
             let subs = []; try { subs = Array.isArray(data.subtasks) ? data.subtasks : JSON.parse(data.subtasksJson || '[]'); } catch(e){}
             raw.push({ ...data, id: d.id, subtasks: subs });
         });
         allRoomTasks = raw.filter(t => (t.roomCode || 'DEFAULT-TEAM') === room && !isTaskExpiredDeleted(t));
+        pendingTaskIds = pending;
+        updateSyncBanner();
         renderAll();
         if (isOpen('categories-modal')) renderCategoriesList();
     }, err => console.error('Tasks listener error:', err));
+}
+
+// Amber banner while changes are waiting on this phone to reach the cloud, or while the phone is offline
+function updateSyncBanner() {
+    const n = pendingTaskIds.size, offline = navigator.onLine === false;
+    if (n && !pendingSince) pendingSince = Date.now();
+    if (!n) pendingSince = 0;
+    const b = $('sync-banner'); if (!b) return;
+    const show = n > 0 || offline;
+    b.classList.toggle('hidden', !show); b.classList.toggle('flex', show);
+    clearTimeout(syncTimer);
+    if (!show) return;
+    const slow = n > 0 && Date.now() - pendingSince > 20000;
+    $('sync-banner-text').textContent = n
+        ? `${n === 1 ? 'מטלה אחת עדיין לא נשמרה' : `${n} מטלות עדיין לא נשמרו`} בענן${offline ? ' – אין חיבור לאינטרנט' : slow ? ' – החיבור לענן איטי או חסום' : ''}. ${n === 1 ? 'היא שמורה בטלפון ותישלח' : 'הן שמורות בטלפון ויישלחו'} לבד כשיהיה חיבור.`
+        : 'אין חיבור לאינטרנט. שינויים יישמרו בטלפון ויישלחו כשהחיבור יחזור.';
+    if (n && !slow) syncTimer = setTimeout(updateSyncBanner, 21000);
 }
 
 function setupRoomSettingsListener() {
@@ -660,7 +695,7 @@ function renderTasksList() {
         return `
         <article class="card p-4 transition-all ${done?'opacity-80':''}">
             <div class="flex justify-between gap-2 mb-2">
-                <div class="flex flex-wrap gap-1.5">${categoryChip(t.category)}<span class="chip ${pr.badge}">${pr.label}</span>${rec}</div>
+                <div class="flex flex-wrap gap-1.5">${categoryChip(t.category)}<span class="chip ${pr.badge}">${pr.label}</span>${rec}${pendingTaskIds.has(t.id) ? '<span class="chip bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200"><i class="ph-bold ph-cloud-slash"></i>לא נשמר עדיין</span>' : ''}</div>
                 <div class="flex gap-1 shrink-0"><span class="chip ${b.classes}">${b.text}</span>${!done?`<button onclick="openPostponeModal('${t.id}')" class="chip bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/25">דחה</button>`:''}</div>
             </div>
             <div class="flex gap-3 items-start"><button onclick="toggleTaskCompletion('${t.id}')" aria-label="${done?'בטל השלמה':'סמן כהושלם'}" class="w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${done?'bg-emerald-500 border-emerald-500 text-white':'border-slate-300 dark:border-slate-500 hover:border-emerald-500'}">${done?'<i class="ph-bold ph-check text-xs"></i>':''}</button><div class="flex-1 min-w-0 cursor-pointer" onclick="toggleExpandCard('${t.id}')"><h3 class="text-sm font-bold text-slate-900 dark:text-white ${done?'line-through':''}">${escapeHtml(t.title)}</h3>${sub.length?`<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${sub.filter(s=>s.done).length}/${sub.length} תתי-משימות</p>`:''}</div><button onclick="toggleExpandCard('${t.id}')" aria-label="פרטים" class="p-1 text-slate-500 dark:text-slate-400"><i class="ph-bold ${ex?'ph-caret-up':'ph-caret-down'}"></i></button></div>
@@ -1042,7 +1077,12 @@ function persistAssignmentPayload(p) {
     showToast(existing ? 'המטלה עודכנה' : 'המטלה נשמרה');
     setDoc(taskDoc(p.id), data, { merge: true })
         .then(() => { if (becameDone) return createNextOccurrence({ ...(existing || {}), ...p }); })
-        .catch(err => { console.error(err); showToast('השמירה נכשלה – בדוק/י חיבור לאינטרנט'); });
+        .catch(async err => {
+            console.error(err);
+            // The cloud refused the save (offline saves don't fail: they wait on the phone). Say so clearly and offer a retry.
+            const retry = await askConfirm({ title: 'המטלה לא נשמרה', message: `"${p.title}" לא נשמרה בענן${err && err.code ? ` (${err.code})` : ''}.\nבדוק/י את החיבור ונסה/י שוב.`, confirmText: 'נסה שוב', cancelText: 'סגור', tone: 'warning' });
+            if (retry) persistAssignmentPayload(p);
+        });
 }
 
 // ---------- Recurring tasks ----------
@@ -1369,14 +1409,15 @@ function showIdentityModal(canClose) {
     $('identity-new-input').value = '';
     const roomSelect = $('identity-existing-room-select');
     roomSelect.innerHTML = '';
-    roomSelect.dataset.selected = currentRoom;
+    roomSelect.dataset.selected = hasIdentified ? currentRoom : '';
     refreshIdentityModal();
 }
 
 function refreshIdentityModal() {
     const roomSelect = $('identity-existing-room-select');
-    const selected = roomSelect.value || roomSelect.dataset.selected || currentRoom;
-    roomSelect.innerHTML = allAvailableRooms.map(r => `<option value="${escapeHtml(r)}" ${r === selected ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+    const selected = roomSelect.value || roomSelect.dataset.selected || '';
+    // No room is pre-chosen: a new device must pick its room (it used to fall into DEFAULT-TEAM by mistake)
+    roomSelect.innerHTML = `<option value="" ${selected ? '' : 'selected'}>בחר/י חדר...</option>` + allAvailableRooms.map(r => `<option value="${escapeHtml(r)}" ${r === selected ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
     onIdentityRoomChange();
 }
 
@@ -1387,11 +1428,12 @@ function closeIdentityModal() {
 }
 
 function getIdentityRoomChoice() {
-    return normalizeRoom($('identity-new-room-input').value) || $('identity-existing-room-select').value || 'DEFAULT-TEAM';
+    return normalizeRoom($('identity-new-room-input').value) || $('identity-existing-room-select').value || '';
 }
 
 function onIdentityRoomChange() {
     const room = getIdentityRoomChoice();
+    if (!room) { $('identity-existing-names').innerHTML = `<p class="text-[11px] text-slate-500 dark:text-slate-400">${membersLoaded ? 'בחר/י חדר כדי לראות את השמות בו.' : 'טוען...'}</p>`; return; }
     const members = allMembersRaw.filter(m => m.roomCode === room).sort((a, b) => a.name.localeCompare(b.name, 'he'));
     $('identity-existing-names').innerHTML = members.length
         ? members.map(m => `<button type="button" onclick="submitIdentityExisting('${escapeHtml(m.memberId)}')" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border ${hasIdentified && m.memberId === userProfile.memberId ? 'border-brand-500 ring-2 ring-brand-500/30' : 'border-slate-200 dark:border-slate-700'} hover:border-brand-500 transition text-xs font-bold flex items-center gap-2"><span style="background-color:${escapeHtml(m.color || '#6366f1')}" class="w-5 h-5 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center">${escapeHtml(m.name.charAt(0))}</span><span>${escapeHtml(m.name)}</span></button>`).join('')
@@ -1423,7 +1465,13 @@ async function submitIdentity() {
     const name = $('identity-new-input').value.trim().replace(/\s+/g, ' ');
     if (!isValidName(name)) return showToast('אנא הזן שם תקין');
     if (!membersLoaded) return showToast('טוען נתונים, נסה שוב בעוד רגע');
-    const room = getIdentityRoomChoice();
+    let room = getIdentityRoomChoice();
+    if (!room) {
+        // No room chosen: if this name exists in exactly one room, that's the room
+        const rooms = [...new Set(allMembersRaw.filter(m => normalizeName(m.name) === normalizeName(name)).map(m => m.roomCode))];
+        if (rooms.length !== 1) return showToast('בחר/י חדר או הקלד/י קוד חדר חדש');
+        room = rooms[0];
+    }
     const existing = findMember(room, name);
     if (existing) {
         await enterAsMember({ memberId: existing.memberId, name: existing.name, color: existing.color, roomCode: room });
